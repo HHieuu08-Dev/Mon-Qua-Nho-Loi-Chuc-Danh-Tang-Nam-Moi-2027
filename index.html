@@ -365,7 +365,8 @@ window.onYouTubeIframeAPIReady = function () {
   ytPlayer = new YT.Player("yt-player", {
     videoId: VIDEO_ID,
     playerVars: {
-      autoplay: 0,
+      autoplay: 1,
+      mute: 1,
       loop: 1,
       playlist: VIDEO_ID,
       rel: 0,
@@ -374,6 +375,7 @@ window.onYouTubeIframeAPIReady = function () {
     events: {
       onReady: () => {
         ytReady = true;
+        ytPlayer.playVideo();
         if (pendingPlay) playMusic();
       },
       onStateChange: (e) => {
@@ -872,7 +874,7 @@ function openGift() {
   msgEl.classList.add("show");
   giftBtn.classList.add("opened");
   giftBtn.textContent = "✝️";
-  hintEl.textContent = ""Đã mở quà"";
+  hintEl.textContent = '"Đã mở quà"';
   isOpen = true;
   playMusic();
   hearts();
@@ -900,6 +902,10 @@ document.getElementById("copy").addEventListener("click", async (e) => {
 });
 
 addEventListener("pointerdown", (e) => {
+  if (ytReady && ytPlayer && typeof ytPlayer.unMute === "function" && ytPlayer.isMuted()) {
+    ytPlayer.unMute();
+    ytPlayer.playVideo();
+  }
   if (e.target.closest(".card")) return;
   const color = palette[Math.floor(Math.random() * palette.length)];
   explodeFirework(e.clientX, e.clientY, color, "double", 1.1);

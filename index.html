@@ -42,6 +42,154 @@ body{
   pointer-events:none;
   z-index:0;
 }
+
+/* Màn hỏi trước khi nhận quà */
+.ask-overlay{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(4,8,20,0.72);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  transition:opacity .45s ease,visibility .45s ease;
+}
+.ask-overlay.hidden{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.ask-box{
+  position:relative;
+  width:min(100%,420px);
+  padding:28px 22px 26px;
+  text-align:center;
+  border-radius:26px;
+  background:linear-gradient(160deg,rgba(13,28,56,0.92),rgba(4,8,20,0.94));
+  border:1px solid rgba(240,200,105,0.45);
+  box-shadow:0 20px 60px rgba(0,0,0,0.65),inset 0 0 0 1px rgba(255,255,255,0.06);
+}
+.ask-icon{
+  font-size:56px;
+  line-height:1;
+  margin-bottom:10px;
+  animation:bounce 2s ease-in-out infinite;
+}
+.ask-title{
+  font-family:"Cormorant Garamond",serif;
+  font-size:clamp(26px,7vw,34px);
+  line-height:1.2;
+  color:var(--gold-soft);
+  margin:0 0 8px;
+  text-shadow:0 2px 14px rgba(240,200,105,0.35);
+}
+.ask-tease{
+  min-height:24px;
+  margin:0 0 18px;
+  font-size:15px;
+  font-weight:600;
+  color:#ffd166;
+  opacity:0;
+  transform:translateY(4px);
+  transition:opacity .25s ease,transform .25s ease;
+}
+.ask-tease.show{
+  opacity:1;
+  transform:translateY(0);
+}
+.ask-btns{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  min-height:48px;
+}
+.btn-yes,.btn-no{
+  min-width:118px;
+  min-height:46px;
+  padding:10px 24px;
+  border-radius:999px;
+  font-family:"Be Vietnam Pro",sans-serif;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.btn-yes{
+  border:0;
+  background:linear-gradient(135deg,#f6d782,#d8a63c);
+  color:#111f38;
+  box-shadow:0 10px 24px rgba(216,166,60,0.42);
+  transition:transform .16s ease;
+}
+.btn-yes:active{transform:scale(.95)}
+.btn-no{
+  border:1px solid rgba(240,200,105,0.42);
+  background:rgba(255,255,255,0.08);
+  color:var(--cream);
+  transition:left .18s ease,top .18s ease,transform .15s ease;
+}
+.btn-no.running{
+  position:fixed;
+  z-index:25;
+  box-shadow:0 10px 28px rgba(0,0,0,0.55);
+  background:rgba(13,28,56,0.92);
+}
+
+.disc-widget{
+  position:fixed;
+  top:calc(16px + env(safe-area-inset-top));
+  right:14px;
+  z-index:8;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 10px 5px 5px;
+  border-radius:999px;
+  background:rgba(4,8,20,0.58);
+  border:1px solid rgba(240,200,105,0.42);
+  box-shadow:0 8px 24px rgba(0,0,0,0.45);
+  cursor:pointer;
+  color:var(--gold-soft);
+  font-size:11.5px;
+  font-weight:600;
+  touch-action:manipulation;
+}
+.disc{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  position:relative;
+  background:
+    radial-gradient(circle at center,#f0c869 0 18%,#0b1326 19% 33%,#1a243d 34% 48%,#0b1326 49% 64%,#1f2b48 65% 82%,#090e1c 83% 100%);
+  border:1.5px solid rgba(240,200,105,0.72);
+  box-shadow:0 0 14px rgba(240,200,105,0.35);
+  animation:spin 6.5s linear infinite;
+  animation-play-state:paused;
+  flex-shrink:0;
+}
+.disc.spinning{animation-play-state:running}
+.disc::after{
+  content:"";
+  position:absolute;
+  inset:50%;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#040814;
+  transform:translate(-50%,-50%);
+}
+.disc-label{
+  max-width:96px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  text-shadow:0 1px 6px rgba(0,0,0,0.95);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
 .card{
   position:relative;
   z-index:1;
@@ -166,6 +314,7 @@ h1{
   border:1px solid rgba(240,200,105,0.36);
   line-height:1.75;
   animation:appear .7s ease;
+  cursor:pointer;
 }
 .message.show{display:block}
 .verse{
@@ -210,28 +359,41 @@ h1{
 @keyframes appear{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 .actions{
   display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:9px;
+  margin-top:14px;
+}
+.actions-sub{
+  display:flex;
   flex-wrap:wrap;
   justify-content:center;
   gap:8px;
-  margin-top:14px;
+  width:100%;
 }
 button.action{
   border:0;
-  min-height:44px;
-  padding:10px 16px;
+  width:100%;
+  min-height:50px;
+  padding:12px 20px;
   border-radius:999px;
   background:linear-gradient(135deg,#f6d782,#d8a63c);
   color:#111f38;
-  font-weight:600;
-  font-size:clamp(13px,3.6vw,14px);
+  font-weight:700;
+  font-size:clamp(14.5px,4vw,16px);
   cursor:pointer;
-  box-shadow:0 8px 22px rgba(216,166,60,0.35);
+  box-shadow:0 10px 26px rgba(216,166,60,0.42);
   transition:transform .16s ease;
   touch-action:manipulation;
 }
-button.action:active{transform:scale(.96)}
+button.action:active{transform:scale(.97)}
 button.action.ghost{
-  background:rgba(4,8,20,0.18);
+  width:auto;
+  flex:1 1 132px;
+  min-height:38px;
+  padding:7px 13px;
+  font-size:12.5px;
+  background:rgba(4,8,20,0.22);
   color:var(--cream);
   border:1px solid rgba(240,200,105,0.36);
   box-shadow:none;
@@ -264,14 +426,28 @@ button.action.ghost{
   pointer-events:none;
   text-shadow:0 1px 6px rgba(0,0,0,0.95);
 }
-@media (max-width:420px){
-  .actions button.action{flex:1 1 calc(50% - 8px);padding:10px 12px}
-  .actions button.action:first-child{flex:1 1 100%}
-}
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas>
+
+<!-- Màn hỏi trước khi nhận quà -->
+<div class="ask-overlay" id="askOverlay">
+  <div class="ask-box">
+    <div class="ask-icon">🎁</div>
+    <h2 class="ask-title">Bạn có muốn nhận quà không?</h2>
+    <p class="ask-tease" id="askTease">Chọn có điii</p>
+    <div class="ask-btns">
+      <button class="btn-yes" id="btnYes" type="button">Có</button>
+      <button class="btn-no" id="btnNo" type="button">Không</button>
+    </div>
+  </div>
+</div>
+
+<button class="disc-widget" id="discToggle" type="button" aria-label="Đĩa nhạc">
+  <span class="disc" id="disc"></span>
+  <span class="disc-label" id="discLabel">Đĩa nhạc</span>
+</button>
 
 <main class="card">
   <h1>CHÚC MỪNG NĂM MỚI 2027</h1>
@@ -294,7 +470,7 @@ button.action.ghost{
   </div>
   <p class="hint" id="hint">Chạm để mở quà &amp; phát nhạc</p>
 
-  <section class="message" id="message" aria-live="polite">
+  <section class="message" id="message" aria-live="polite" title="Nhấn để đổi câu chúc ngẫu nhiên">
     <p class="verse" id="verse"></p>
     <p class="verse-ref" id="verseRef"></p>
     <p id="wish1"></p>
@@ -302,15 +478,17 @@ button.action.ghost{
   </section>
 
   <div class="actions">
-    <button class="action" id="iconBurst">✨ Bắn icon</button>
-    <button class="action ghost" id="cycle">📖 Đổi lời chúc</button>
-    <button class="action ghost" id="copy">📋 Sao chép</button>
+    <button class="action" id="cycle" type="button">📖 Đổi lời chúc</button>
+    <div class="actions-sub">
+      <button class="action ghost" id="iconBurst" type="button">✨ Bắn icon</button>
+      <button class="action ghost" id="copy" type="button">📋 Sao chép</button>
+    </div>
   </div>
 
   <p class="footer">Hy Vọng &amp; Ân Điển • 2027</p>
 </main>
 
-<div class="dev-credit">by Bùi Hoàng Hiệu</div>
+<div class="dev-credit">Dev Bùi Hoàng Hiệu</div>
 
 <script>
 const VIDEO_ID = "zpzyKHmts4w";
@@ -321,10 +499,63 @@ let pendingPlay = false;
 
 const musicBtn = document.getElementById("musicToggle");
 const videoBtn = document.getElementById("videoToggle");
+const discBtn = document.getElementById("discToggle");
+const discEl = document.getElementById("disc");
+const discLabel = document.getElementById("discLabel");
 const playerWrap = document.getElementById("yt-player-wrap");
+
+/* Logic câu hỏi Bạn có muốn nhận quà không? */
+const askOverlay = document.getElementById("askOverlay");
+const btnYes = document.getElementById("btnYes");
+const btnNo = document.getElementById("btnNo");
+const askTease = document.getElementById("askTease");
+
+function runAwayNoButton(e) {
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  askTease.textContent = "Chọn có điii";
+  askTease.classList.add("show");
+
+  const pad = 16;
+  const bw = btnNo.offsetWidth || 118;
+  const bh = btnNo.offsetHeight || 46;
+  const maxX = Math.max(pad, window.innerWidth - bw - pad);
+  const maxY = Math.max(pad, window.innerHeight - bh - pad);
+
+  const curX = parseFloat(btnNo.style.left) || (window.innerWidth / 2);
+  const curY = parseFloat(btnNo.style.top) || (window.innerHeight / 2);
+
+  let nextX = pad + Math.random() * (maxX - pad);
+  let nextY = pad + Math.random() * (maxY - pad);
+
+  // Đảm bảo chạy ra xa vị trí hiện tại
+  for (let i = 0; i < 6; i++) {
+    if (Math.hypot(nextX - curX, nextY - curY) > 120) break;
+    nextX = pad + Math.random() * (maxX - pad);
+    nextY = pad + Math.random() * (maxY - pad);
+  }
+
+  btnNo.classList.add("running");
+  btnNo.style.left = nextX + "px";
+  btnNo.style.top = nextY + "px";
+}
+
+btnNo.addEventListener("pointerenter", runAwayNoButton);
+btnNo.addEventListener("pointerdown", runAwayNoButton);
+btnNo.addEventListener("click", runAwayNoButton);
+
+btnYes.addEventListener("click", () => {
+  askOverlay.classList.add("hidden");
+  btnNo.style.display = "none";
+  openGift();
+});
 
 function updateMusicUI() {
   musicBtn.textContent = isPlaying ? "Tạm dừng" : "Bật nhạc";
+  discEl.classList.toggle("spinning", isPlaying);
+  discLabel.textContent = isPlaying ? "Đang phát" : "Đĩa nhạc";
 }
 
 function playMusic() {
@@ -350,6 +581,7 @@ function toggleMusic() {
 }
 
 musicBtn.addEventListener("click", toggleMusic);
+discBtn.addEventListener("click", toggleMusic);
 videoBtn.addEventListener("click", () => {
   playerWrap.classList.toggle("show");
   if (playerWrap.classList.contains("show") && !isPlaying) {
@@ -516,6 +748,15 @@ const blessings = [
 ];
 
 const TEXT_WORDS = [
+  "YÊU THƯƠNG",
+  "VUI MỪNG",
+  "BÌNH AN",
+  "NHỊN NHỤC",
+  "NHÂN TỪ",
+  "HIỀN LÀNH",
+  "TRUNG TÍN",
+  "MỀM MẠI",
+  "TIẾT ĐỘ",
   "I LOVE JESUS",
   "THANK GOD",
   "2027",
@@ -548,6 +789,14 @@ function renderBlessing() {
   document.getElementById("verseRef").textContent = b.ref;
   document.getElementById("wish1").textContent = b.wish;
   document.getElementById("closing").textContent = b.closing;
+}
+
+function pickRandomBlessing() {
+  if (blessings.length <= 1) return;
+  let next = Math.floor(Math.random() * blessings.length);
+  if (next === bIdx) next = (bIdx + 1) % blessings.length;
+  bIdx = next;
+  renderBlessing();
 }
 
 const canvas = document.getElementById("sky");
@@ -780,7 +1029,7 @@ function drawSky() {
 
     if (rk.vy >= 0 || rk.y <= rk.destY) {
       if (rk.style === "text") {
-        explodeTextFirework(rk.x, rk.y, rk.textWord || "I LOVE JESUS");
+        explodeTextFirework(rk.x, rk.y, rk.textWord || "YÊU THƯƠNG");
       } else {
         explodeFirework(rk.x, rk.y, rk.color, rk.style, 1.08);
       }
@@ -883,10 +1132,13 @@ function openGift() {
 giftBtn.addEventListener("click", openGift);
 document.getElementById("iconBurst").addEventListener("click", hearts);
 document.getElementById("cycle").addEventListener("click", () => {
-  bIdx = (bIdx + 1) % blessings.length;
-  renderBlessing();
+  pickRandomBlessing();
   if (!isOpen) openGift();
   else hearts();
+});
+msgEl.addEventListener("click", () => {
+  pickRandomBlessing();
+  hearts();
 });
 document.getElementById("copy").addEventListener("click", async (e) => {
   const b = blessings[bIdx];
@@ -906,7 +1158,7 @@ addEventListener("pointerdown", (e) => {
     ytPlayer.unMute();
     ytPlayer.playVideo();
   }
-  if (e.target.closest(".card")) return;
+  if (e.target.closest(".card") || e.target.closest(".disc-widget") || e.target.closest(".ask-overlay")) return;
   const color = palette[Math.floor(Math.random() * palette.length)];
   explodeFirework(e.clientX, e.clientY, color, "double", 1.1);
   if (Math.random() < 0.65) {
@@ -920,7 +1172,7 @@ renderBlessing();
 ctx.fillStyle = "#040814";
 ctx.fillRect(0, 0, canvas.width, canvas.height);
 drawSky();
-launchWordShow("I LOVE JESUS", true);
+launchWordShow("YÊU THƯƠNG", true);
 salvo(4);
 setInterval(() => {
   if (document.hidden) return;

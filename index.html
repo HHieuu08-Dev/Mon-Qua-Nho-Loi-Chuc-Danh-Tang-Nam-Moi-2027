@@ -450,7 +450,7 @@ button.action.ghost{
 <!-- Màn hỏi trước khi nhận quà -->
 <div class="ask-overlay" id="askOverlay">
   <div class="ask-box">
-    <div class="ask-icon">🎁</div>
+    <div class="ask-icon" id="askIcon">🎁</div>
     <h2 class="ask-title">Bạn có muốn nhận quà không?</h2>
     <p class="ask-tease" id="askTease">Chọn có điii</p>
     <div class="ask-btns">
@@ -581,6 +581,7 @@ function playYesSound() {
 
 /* Logic câu hỏi Bạn có muốn nhận quà không? */
 const askOverlay = document.getElementById("askOverlay");
+const askIcon = document.getElementById("askIcon");
 const btnYes = document.getElementById("btnYes");
 const btnNo = document.getElementById("btnNo");
 const askTease = document.getElementById("askTease");
@@ -843,6 +844,19 @@ const blessings = [
   }
 ];
 
+const GIFT_ITEMS = [
+  { icon: "✝️", label: "Thánh Giá Ân Điển" },
+  { icon: "👑", label: "Mão Triều Nhân Từ" },
+  { icon: "🕊️", label: "Bồ Câu Bình An" },
+  { icon: "💛", label: "Trái Tim Yêu Thương" },
+  { icon: "🌟", label: "Ngôi Sao Dẫn Đường" },
+  { icon: "🕯️", label: "Ngọn Đèn Hy Vọng" },
+  { icon: "📜", label: "Cuộn Lời Hứa" },
+  { icon: "🎶", label: "Bài Ca Mới" },
+  { icon: "🌿", label: "Nhánh Ô-liu Bình An" },
+  { icon: "🎀", label: "Hộp Quà 2027" }
+];
+
 const TEXT_WORDS = [
   "YÊU THƯƠNG",
   "VUI MỪNG",
@@ -873,11 +887,48 @@ let wordIdx = 0;
 let lastWordTime = 0;
 
 let bIdx = 0;
+let currentGift = GIFT_ITEMS[0];
 let isOpen = false;
 
 const giftBtn = document.getElementById("gift");
 const msgEl = document.getElementById("message");
 const hintEl = document.getElementById("hint");
+
+function getLastIndex(storage, key) {
+  try {
+    const raw = storage.getItem(key);
+    return raw === null ? -1 : Number(raw);
+  } catch {
+    return -1;
+  }
+}
+
+function saveLastIndex(storage, key, idx) {
+  try {
+    storage.setItem(key, String(idx));
+  } catch {}
+}
+
+function pickInitialBlessingIndex() {
+  if (blessings.length <= 1) return 0;
+  const lastSession = getLastIndex(window.sessionStorage, "lastBlessingIdx");
+  const lastLocal = getLastIndex(window.localStorage, "lastBlessingIdx");
+  let idx = Math.floor(Math.random() * blessings.length);
+  let guard = 0;
+  while ((idx === lastSession || idx === lastLocal) && guard < 12) {
+    idx = (idx + 1 + Math.floor(Math.random() * (blessings.length - 1))) % blessings.length;
+    guard++;
+  }
+  saveLastIndex(window.sessionStorage, "lastBlessingIdx", idx);
+  saveLastIndex(window.localStorage, "lastBlessingIdx", idx);
+  return idx;
+}
+
+function pickRandomGift(excludeIcon) {
+  const pool = GIFT_ITEMS.filter((g) => g.icon !== excludeIcon);
+  const list = pool.length ? pool : GIFT_ITEMS;
+  return list[Math.floor(Math.random() * list.length)];
+}
 
 function renderBlessing() {
   const b = blessings[bIdx];
@@ -892,6 +943,8 @@ function pickRandomBlessing() {
   let next = Math.floor(Math.random() * blessings.length);
   if (next === bIdx) next = (bIdx + 1) % blessings.length;
   bIdx = next;
+  saveLastIndex(window.sessionStorage, "lastBlessingIdx", bIdx);
+  saveLastIndex(window.localStorage, "lastBlessingIdx", bIdx);
   renderBlessing();
 }
 
@@ -1216,16 +1269,27 @@ function hearts() {
 }
 
 function openGift() {
+  currentGift = pickRandomGift(currentGift.icon);
   msgEl.classList.add("show");
   giftBtn.classList.add("opened");
-  giftBtn.textContent = "✝️";
-  hintEl.textContent = '"Đã mở quà"';
+  giftBtn.textContent = currentGift.icon;
+  hintEl.textContent = `"Đã mở quà • ${currentGift.label}"`;
   isOpen = true;
   playMusic();
   hearts();
 }
 
-giftBtn.addEventListener("click", openGift);
+giftBtn.addEventListener("click", () => {
+  if (!isOpen) {
+    openGift();
+  } else {
+    currentGift = pickRandomGift(currentGift.icon);
+    giftBtn.textContent = currentGift.icon;
+    hintEl.textContent = `"Đã mở quà • ${currentGift.label}"`;
+    pickRandomBlessing();
+    hearts();
+  }
+});
 document.getElementById("iconBurst").addEventListener("click", hearts);
 document.getElementById("cycle").addEventListener("click", () => {
   pickRandomBlessing();
@@ -1260,6 +1324,10 @@ addEventListener("pointerdown", (e) => {
 
 addEventListener("resize", resize);
 resize();
+bIdx = pickInitialBlessingIndex();
+currentGift = GIFT_ITEMS[Math.floor(Math.random() * GIFT_ITEMS.length)];
+askIcon.textContent = currentGift.icon;
+giftBtn.textContent = currentGift.icon;
 renderBlessing();
 ctx.fillStyle = "#040814";
 ctx.fillRect(0, 0, canvas.width, canvas.height);

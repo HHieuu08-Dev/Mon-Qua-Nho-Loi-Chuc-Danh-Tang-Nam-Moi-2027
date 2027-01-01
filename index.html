@@ -1,4 +1,4 @@
-Đã đưa đĩa nhạc thu nhỏ vào nằm ngay chung trong thanh .music-bar (cùng hàng với tên bài, nút Bật nhạc, MV, YouTube), bỏ position: fixed ở góc trên bên phải để giao diện gọn và cân đối hơn.
+Đã đổi luồng Có ở màn hỏi: khi bấm Có, màn hỏi sẽ đóng lại và chưa tự mở quà, mà đưa bạn về hộp quà để chạm/nhấn vào hộp quà mới mở quà, hiện lời chúc và phát nhạc.
 Dưới đây là full code index.html hoàn chỉnh:
 <!DOCTYPE html>
 <html lang="vi">
@@ -641,7 +641,8 @@ btnYes.addEventListener("click", () => {
   playYesSound();
   askOverlay.classList.add("hidden");
   btnNo.style.display = "none";
-  openGift();
+  hintEl.textContent = "Hãy chạm vào hộp quà để mở quà nhé!";
+  giftBtn.focus();
 });
 
 function updateMusicUI() {

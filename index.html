@@ -1,4 +1,6 @@
-Đã đổi luồng Có ở màn hỏi: khi bấm Có, màn hỏi sẽ đóng lại và chưa tự mở quà, mà đưa bạn về hộp quà để chạm/nhấn vào hộp quà mới mở quà, hiện lời chúc và phát nhạc.
+Đã cập nhật theo đúng ý bạn:
+ * Icon ở trong (#askIcon ở màn hỏi): giữ nguyên 🎁 (hộp quà).
+ * Icon ở ngoài (#gift trên thẻ chính): đổi ngẫu nhiên từ danh sách OUTER_ICONS (không trùng icon hiện tại) mỗi khi mở quà hoặc bấm lại #gift.
 Dưới đây là full code index.html hoàn chỉnh:
 <!DOCTYPE html>
 <html lang="vi">
@@ -839,17 +841,20 @@ const blessings = [
   }
 ];
 
-const GIFT_ITEMS = [
-  { icon: "✝️", label: "Thánh Giá Ân Điển" },
-  { icon: "👑", label: "Mão Triều Nhân Từ" },
-  { icon: "🕊️", label: "Bồ Câu Bình An" },
-  { icon: "💛", label: "Trái Tim Yêu Thương" },
-  { icon: "🌟", label: "Ngôi Sao Dẫn Đường" },
-  { icon: "🕯️", label: "Ngọn Đèn Hy Vọng" },
-  { icon: "📜", label: "Cuộn Lời Hứa" },
-  { icon: "🎶", label: "Bài Ca Mới" },
-  { icon: "🌿", label: "Nhánh Ô-liu Bình An" },
-  { icon: "🎀", label: "Hộp Quà 2027" }
+const INNER_GIFT_ICON = "🎁";
+const OUTER_ICONS = [
+  "✝️",
+  "👑",
+  "🕊️",
+  "💛",
+  "🌟",
+  "🕯️",
+  "📜",
+  "🎶",
+  "🌿",
+  "🎀",
+  "✨",
+  "🎆"
 ];
 
 const TEXT_WORDS = [
@@ -882,7 +887,7 @@ let wordIdx = 0;
 let lastWordTime = 0;
 
 let bIdx = 0;
-let currentGift = GIFT_ITEMS[0];
+let currentOuterIcon = OUTER_ICONS[0];
 let isOpen = false;
 
 const giftBtn = document.getElementById("gift");
@@ -919,9 +924,9 @@ function pickInitialBlessingIndex() {
   return idx;
 }
 
-function pickRandomGift(excludeIcon) {
-  const pool = GIFT_ITEMS.filter((g) => g.icon !== excludeIcon);
-  const list = pool.length ? pool : GIFT_ITEMS;
+function pickRandomOuterIcon(excludeIcon) {
+  const pool = OUTER_ICONS.filter((ic) => ic !== excludeIcon);
+  const list = pool.length ? pool : OUTER_ICONS;
   return list[Math.floor(Math.random() * list.length)];
 }
 
@@ -1264,10 +1269,10 @@ function hearts() {
 }
 
 function openGift() {
-  currentGift = pickRandomGift(currentGift.icon);
+  currentOuterIcon = pickRandomOuterIcon(currentOuterIcon);
   msgEl.classList.add("show");
   giftBtn.classList.add("opened");
-  giftBtn.textContent = currentGift.icon;
+  giftBtn.textContent = currentOuterIcon;
   hintEl.textContent = '"Đã mở quà"';
   isOpen = true;
   playMusic();
@@ -1278,8 +1283,8 @@ giftBtn.addEventListener("click", () => {
   if (!isOpen) {
     openGift();
   } else {
-    currentGift = pickRandomGift(currentGift.icon);
-    giftBtn.textContent = currentGift.icon;
+    currentOuterIcon = pickRandomOuterIcon(currentOuterIcon);
+    giftBtn.textContent = currentOuterIcon;
     hintEl.textContent = '"Đã mở quà"';
     pickRandomBlessing();
     hearts();
@@ -1320,9 +1325,9 @@ addEventListener("pointerdown", (e) => {
 addEventListener("resize", resize);
 resize();
 bIdx = pickInitialBlessingIndex();
-currentGift = GIFT_ITEMS[Math.floor(Math.random() * GIFT_ITEMS.length)];
-askIcon.textContent = currentGift.icon;
-giftBtn.textContent = currentGift.icon;
+askIcon.textContent = INNER_GIFT_ICON;
+currentOuterIcon = OUTER_ICONS[Math.floor(Math.random() * OUTER_ICONS.length)];
+giftBtn.textContent = currentOuterIcon;
 renderBlessing();
 ctx.fillStyle = "#040814";
 ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1340,4 +1345,3 @@ setInterval(() => {
 </script>
 </body>
 </html>
-

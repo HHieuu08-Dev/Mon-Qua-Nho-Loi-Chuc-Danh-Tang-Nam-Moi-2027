@@ -1,4 +1,5 @@
-```html
+Đã đưa đĩa nhạc thu nhỏ vào nằm ngay chung trong thanh .music-bar (cùng hàng với tên bài, nút Bật nhạc, MV, YouTube), bỏ position: fixed ở góc trên bên phải để giao diện gọn và cân đối hơn.
+Dưới đây là full code index.html hoàn chỉnh:
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -140,37 +141,33 @@ body{
   background:rgba(13,28,56,0.92);
 }
 
-/* Đĩa nhạc xoay bên góc phải */
+/* Đĩa nhạc nhỏ nằm chung thanh phát nhạc */
 .disc-widget{
-  position:fixed;
-  top:calc(14px + env(safe-area-inset-top));
-  right:14px;
-  z-index:8;
-  display:flex;
+  display:inline-flex;
   align-items:center;
-  gap:8px;
-  padding:4px 11px 4px 4px;
+  gap:6px;
+  padding:2px 8px 2px 2px;
   border-radius:999px;
-  background:rgba(4,8,20,0.62);
-  border:1px solid rgba(240,200,105,0.45);
-  box-shadow:0 8px 24px rgba(0,0,0,0.45);
+  background:rgba(4,8,20,0.55);
+  border:1px solid rgba(240,200,105,0.42);
   cursor:pointer;
   color:var(--gold-soft);
-  font-size:11.5px;
+  font-size:11px;
   font-weight:600;
   touch-action:manipulation;
+  flex-shrink:0;
 }
 .disc-rotor{
-  width:72px;
-  height:72px;
+  width:38px;
+  height:38px;
   border-radius:50%;
   position:relative;
   display:grid;
   place-items:center;
   background:
     radial-gradient(circle at center,#f6d782 0 14%,#0b1326 15% 26%,#19233c 27% 40%,#0a1224 41% 68%,#1a2540 69% 88%,#070c18 89% 100%);
-  border:1.5px solid rgba(240,200,105,0.75);
-  box-shadow:0 0 16px rgba(240,200,105,0.38);
+  border:1px solid rgba(240,200,105,0.75);
+  box-shadow:0 0 10px rgba(240,200,105,0.32);
   animation:spin 7.5s linear infinite;
   animation-play-state:paused;
   flex-shrink:0;
@@ -186,23 +183,20 @@ body{
 .disc-text{
   font-size:7.6px;
   font-weight:700;
-  letter-spacing:1.15px;
+  letter-spacing:1.1px;
   fill:#fbe7b2;
   text-transform:uppercase;
 }
 .disc-core{
-  width:12px;
-  height:12px;
+  width:7px;
+  height:7px;
   border-radius:50%;
   background:#040814;
-  border:1.5px solid #fbe7b2;
+  border:1px solid #fbe7b2;
   z-index:2;
 }
 .disc-label{
-  max-width:92px;
   white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
   text-shadow:0 1px 6px rgba(0,0,0,0.95);
 }
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -242,11 +236,11 @@ h1{
   flex-wrap:wrap;
   align-items:center;
   justify-content:center;
-  gap:8px 10px;
+  gap:7px 9px;
   margin:0 auto 12px;
-  padding:9px 12px;
+  padding:8px 11px;
   border-radius:16px;
-  background:rgba(4,8,20,0.14);
+  background:rgba(4,8,20,0.18);
   border:1px solid rgba(240,200,105,0.26);
   font-size:clamp(12px,3.4vw,13px);
 }
@@ -259,9 +253,9 @@ h1{
   border:1px solid rgba(240,200,105,0.5);
   background:rgba(240,200,105,0.18);
   color:var(--gold-soft);
-  padding:7px 14px;
+  padding:6px 12px;
   border-radius:999px;
-  font-size:12.5px;
+  font-size:12px;
   font-weight:600;
   cursor:pointer;
   text-shadow:0 1px 6px rgba(0,0,0,0.9);
@@ -270,7 +264,7 @@ h1{
 .music-link{
   color:var(--gold);
   text-decoration:none;
-  font-size:12.5px;
+  font-size:12px;
   text-shadow:0 1px 6px rgba(0,0,0,0.95);
 }
 .music-link:hover{text-decoration:underline}
@@ -461,26 +455,25 @@ button.action.ghost{
   </div>
 </div>
 
-<button class="disc-widget" id="discToggle" type="button" aria-label="Đĩa nhạc">
-  <span class="disc-rotor" id="disc">
-    <svg class="disc-svg" viewBox="0 0 100 100" aria-hidden="true">
-      <defs>
-        <path id="discCircle" d="M 50,50 m -31,0 a 31,31 0 1,1 62,0 a 31,31 0 1,1 -62,0" />
-      </defs>
-      <text class="disc-text">
-        <textPath href="#discCircle" startOffset="12%">Xuân Đến Bên Nhà</textPath>
-      </text>
-    </svg>
-    <span class="disc-core"></span>
-  </span>
-  <span class="disc-label" id="discLabel">Đĩa nhạc</span>
-</button>
-
 <main class="card">
   <h1>CHÚC MỪNG NĂM MỚI 2027</h1>
   <p class="subtitle">Có một món quà nhỏ muốn gửi đến bạn.<br>Hãy chạm vào hộp quà bên dưới nhé!</p>
 
   <div class="music-bar">
+    <button class="disc-widget" id="discToggle" type="button" aria-label="Đĩa nhạc">
+      <span class="disc-rotor" id="disc">
+        <svg class="disc-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <path id="discCircle" d="M 50,50 m -31,0 a 31,31 0 1,1 62,0 a 31,31 0 1,1 -62,0" />
+          </defs>
+          <text class="disc-text">
+            <textPath href="#discCircle" startOffset="12%">Xuân Đến Bên Nhà</textPath>
+          </text>
+        </svg>
+        <span class="disc-core"></span>
+      </span>
+      <span class="disc-label" id="discLabel">Đĩa nhạc</span>
+    </button>
     <span class="music-title">🎵 Xuân Đến Bên Nhà — Isaac Thái</span>
     <button class="music-btn" id="musicToggle" type="button">Bật nhạc</button>
     <button class="music-btn" id="videoToggle" type="button">MV</button>
@@ -743,19 +736,19 @@ const blessings = [
   },
   {
     verse: "“Hãy hát cho Đức Giê-hô-va một bài ca mới; Vì Ngài đã làm những sự lạ lùng: Tay hữu và cánh tay thánh của Ngài đã giải cứu Ngài.”",
-    ref: "Thi-thiên 98:1",
+    ref: "Thi Thiên 98:1",
     wish: "Một năm mới là dịp để hát một bài ca mới, kể lại những việc lạ lùng Chúa đã làm trong năm vừa qua.",
     closing: "🎶 Hát bài ca mới ngợi khen Chúa! 🎶"
   },
   {
     verse: "“Ngài sẽ yêu mến ngươi, ban phước cho ngươi, gia tăng ngươi, ban phước cho con cái ngươi, cho thổ sản ngươi, cho ngũ cốc, rượu, và dầu của ngươi, cho lứa đẻ của bò cái, chiên cái ngươi sai đông trên đất mà Ngài đã thề cùng tổ phụ ngươi, để ban cho ngươi.”",
-    ref: "Phục-truyền Luật-lệ Ký 7:13",
+    ref: "Phục Truyền Luật Lệ Ký 7:13",
     wish: "Phước lành của Chúa chạm đến cả gia đình, công việc và mùa màng. Chúng ta bắt đầu năm mới bằng lòng biết ơn vì mọi điều tốt lành đến từ Ngài.",
     closing: "🌾 Cảm tạ Chúa vì phước dư dật! 🌾"
   },
   {
     verse: "“Ấy là nhờ sự nhân từ Đức Giê-hô-va mà chúng ta chưa tuyệt. Vì sự thương xót của Ngài chẳng dứt; Mỗi buổi sáng thì lại mới luôn, sự thành tín Ngài là lớn lắm.”",
-    ref: "Ca-thương 3:22-23",
+    ref: "Ca Thương 3:22-23",
     wish: "Lời này được viết giữa cảnh đổ nát của Giê-ru-sa-lem. Dù hoàn cảnh thế nào, lòng thương xót của Chúa vẫn mới mỗi buổi sáng, không chỉ mỗi đầu năm.",
     closing: "🌅 Sự thành tín Ngài lớn lắm! 🌅"
   },
@@ -791,19 +784,19 @@ const blessings = [
   },
   {
     verse: "“Đấng ngự trên ngôi phán rằng: Nầy, ta làm mới lại hết thảy muôn vật. Đoạn, lại rằng: Hãy chép; vì những lời nầy đều trung tín và chân thật.”",
-    ref: "Khải-huyền 21:5",
+    ref: "Khải Huyền 21:5",
     wish: "Một ngày kia, Chúa sẽ làm mới lại hết thảy muôn vật. Mỗi năm mới là một lời nhắc rằng ngày ấy đang đến gần.",
     closing: "👑 Ngài làm mới lại muôn vật! 👑"
   },
   {
     verse: "“Hỡi các thánh của Đức Giê-hô-va, hãy yêu mến Ngài. Đức Giê-hô-va gìn giữ những người thành tín, Nhưng báo cách nặng nề kẻ ăn ở kiêu ngạo. Hỡi các người trông cậy nơi Đức Giê-hô-va, Hãy vững lòng bền chí.”",
-    ref: "Thi-thiên 31:23-24",
+    ref: "Thi Thiên 31:23-24",
     wish: "Trước những điều chưa biết của năm mới, Lời Chúa khích lệ chúng ta hãy vững lòng bền chí và trông cậy nơi Ngài.",
     closing: "💪 Vững lòng bền chí trong Chúa! 💪"
   },
   {
     verse: "“Vì quả hẳn có sự thưởng thiện, Và sự trông đợi của con sẽ chẳng thành ra luống công.”",
-    ref: "Châm-ngôn 23:18",
+    ref: "Châm Ngôn 23:18",
     wish: "Sự trông đợi nơi Chúa không bao giờ luống công. Những gì bạn gieo trong sự trung tín sẽ có ngày gặt hái.",
     closing: "🌱 Gặt hái trong sự trung tín! 🌱"
   },
@@ -1347,4 +1340,3 @@ setInterval(() => {
 </body>
 </html>
 
-```

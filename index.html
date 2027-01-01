@@ -465,7 +465,7 @@ button.action.ghost{
             <path id="discCircle" d="M 50,50 m -31,0 a 31,31 0 1,1 62,0 a 31,31 0 1,1 -62,0" />
           </defs>
           <text class="disc-text">
-            <textPath href="#discCircle" startOffset="12%">Xuân Đến Bên Nhà</textPath>
+            <textPath href="#discCircle" startOffset="12%">Xuân Đến Bên Nhà - Issac Thái</textPath>
           </text>
         </svg>
         <span class="disc-core"></span>
@@ -486,7 +486,7 @@ button.action.ghost{
     <div class="gift-glow"></div>
     <button class="gift" id="gift" aria-label="Mở quà">🎁</button>
   </div>
-  <p class="hint" id="hint">Chạm để mở quà &amp; phát nhạc</p>
+  <p class="hint" id="hint">Hãy chạm vào hộp quà để mở quà nhé!</p>
 
   <section class="message" id="message" aria-live="polite" title="Nhấn để đổi câu chúc ngẫu nhiên">
     <p class="verse" id="verse"></p>
@@ -639,8 +639,8 @@ btnYes.addEventListener("click", () => {
   playYesSound();
   askOverlay.classList.add("hidden");
   btnNo.style.display = "none";
+  giftBtn.textContent = GIFT_BOX_ICON;
   hintEl.textContent = "Hãy chạm vào hộp quà để mở quà nhé!";
-  giftBtn.focus();
 });
 
 function updateMusicUI() {
@@ -795,7 +795,7 @@ const blessings = [
   },
   {
     verse: "“Vì quả hẳn có sự thưởng thiện, Và sự trông đợi của con sẽ chẳng thành ra luống công.”",
-    ref: "Châm-nôn 23:18",
+    ref: "Châm-ngôn 23:18",
     wish: "Sự trông đợi nơi Chúa không bao giờ luống công. Những gì bạn gieo trong sự trung tín sẽ có ngày gặt hái.",
     closing: "🌱 Gặt hái trong sự trung tín! 🌱"
   },
@@ -837,8 +837,8 @@ const blessings = [
   }
 ];
 
-const INNER_GIFT_ICON = "🎁";
-const OUTER_ICONS = [
+const GIFT_BOX_ICON = "🎁";
+const REVEALED_ICONS = [
   "✝️",
   "👑",
   "🕊️",
@@ -883,7 +883,7 @@ let wordIdx = 0;
 let lastWordTime = 0;
 
 let bIdx = 0;
-let currentOuterIcon = OUTER_ICONS[0];
+let currentRevealedIcon = REVEALED_ICONS[0];
 let isOpen = false;
 
 const giftBtn = document.getElementById("gift");
@@ -920,9 +920,9 @@ function pickInitialBlessingIndex() {
   return idx;
 }
 
-function pickRandomOuterIcon(excludeIcon) {
-  const pool = OUTER_ICONS.filter((ic) => ic !== excludeIcon);
-  const list = pool.length ? pool : OUTER_ICONS;
+function pickRandomRevealedIcon(excludeIcon) {
+  const pool = REVEALED_ICONS.filter((ic) => ic !== excludeIcon);
+  const list = pool.length ? pool : REVEALED_ICONS;
   return list[Math.floor(Math.random() * list.length)];
 }
 
@@ -1265,10 +1265,10 @@ function hearts() {
 }
 
 function openGift() {
-  currentOuterIcon = pickRandomOuterIcon(currentOuterIcon);
+  currentRevealedIcon = pickRandomRevealedIcon(currentRevealedIcon);
   msgEl.classList.add("show");
   giftBtn.classList.add("opened");
-  giftBtn.textContent = currentOuterIcon;
+  giftBtn.textContent = currentRevealedIcon;
   hintEl.textContent = '"Đã mở quà"';
   isOpen = true;
   playMusic();
@@ -1279,8 +1279,8 @@ giftBtn.addEventListener("click", () => {
   if (!isOpen) {
     openGift();
   } else {
-    currentOuterIcon = pickRandomOuterIcon(currentOuterIcon);
-    giftBtn.textContent = currentOuterIcon;
+    currentRevealedIcon = pickRandomRevealedIcon(currentRevealedIcon);
+    giftBtn.textContent = currentRevealedIcon;
     hintEl.textContent = '"Đã mở quà"';
     pickRandomBlessing();
     hearts();
@@ -1321,9 +1321,8 @@ addEventListener("pointerdown", (e) => {
 addEventListener("resize", resize);
 resize();
 bIdx = pickInitialBlessingIndex();
-askIcon.textContent = INNER_GIFT_ICON;
-currentOuterIcon = OUTER_ICONS[Math.floor(Math.random() * OUTER_ICONS.length)];
-giftBtn.textContent = currentOuterIcon;
+askIcon.textContent = GIFT_BOX_ICON;
+giftBtn.textContent = GIFT_BOX_ICON;
 renderBlessing();
 ctx.fillStyle = "#040814";
 ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1341,3 +1340,4 @@ setInterval(() => {
 </script>
 </body>
 </html>
+
